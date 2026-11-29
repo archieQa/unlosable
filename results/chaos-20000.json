@@ -1,0 +1,21 @@
+{
+  "events_posted": 20000,
+  "duplicate_posts": 401,
+  "accepted": 20000,
+  "delivered": 20000,
+  "dead_lettered": 0,
+  "lost": 0,
+  "duplicate_effects": 0,
+  "phantom_deliveries": 0,
+  "redeliveries_absorbed": 0,
+  "delivered_after_retry": 992,
+  "workers_killed": 5,
+  "relay_killed": true,
+  "broker_restarted": true,
+  "failure_rate": 0.05,
+  "ingest_rate_per_s": 3696,
+  "p50_ms": 9,
+  "p95_ms": 212,
+  "p99_ms": 228,
+  "ran_at": "2026-11-29T15:34:57.573Z"
+}

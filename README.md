@@ -9,8 +9,8 @@ NestJS · RabbitMQ (quorum queues) · PostgreSQL · transactional outbox · idem
 
 </div>
 
-> **The number:** {{N}} events posted while **{{KILLS}} workers were SIGKILLed, the relay was SIGKILLed{{BROKER}}**, and **5% of every delivery attempt failed on purpose**.
-> **{{LOST}} lost · {{DUPS}} duplicate side effects · {{RETRIED}} delivered after a retry · p95 {{P95}} ms end-to-end.**
+> **The number:** 20,000 events posted while **5 workers were SIGKILLed, the relay was SIGKILLed and RabbitMQ was restarted mid-run**, and **5% of every delivery attempt failed on purpose**.
+> **0 lost · 0 duplicate side effects · 992 delivered after a retry · p95 212 ms end-to-end.**
 > Measured by [`scripts/chaos.mjs`](scripts/chaos.mjs), not claimed. CI re-runs it (20k events, broker restarted) on every push.
 
 ---
@@ -66,10 +66,30 @@ One codebase, three roles (`ROLE=api | relay | worker`), each a NestJS module. R
    - `duplicate_effects` = events with more than one effect → must be **0**
    - `phantom_deliveries` = effects for events that were never accepted → must be **0**
 
-Latest local run ({{DATE}}, MacBook M2 Pro):
+Latest local run (2026-11-29, MacBook M2 Pro):
 
 ```json
-{{JSON}}
+{
+  "events_posted": 20000,
+  "duplicate_posts": 401,
+  "accepted": 20000,
+  "delivered": 20000,
+  "dead_lettered": 0,
+  "lost": 0,
+  "duplicate_effects": 0,
+  "phantom_deliveries": 0,
+  "redeliveries_absorbed": 0,
+  "delivered_after_retry": 992,
+  "workers_killed": 5,
+  "relay_killed": true,
+  "broker_restarted": true,
+  "failure_rate": 0.05,
+  "ingest_rate_per_s": 3696,
+  "p50_ms": 9,
+  "p95_ms": 212,
+  "p99_ms": 228,
+  "ran_at": "2026-11-29T15:34:57.573Z"
+}
 ```
 
 ## API
@@ -95,7 +115,7 @@ curl -X POST localhost:3000/events -H 'Idempotency-Key: order-42' \
 
 npx jest src                               # unit: retry policy
 npx jest --config test/jest-e2e.json       # e2e on real Postgres: idempotency, races, DLQ replay
-EVENTS=100000 node scripts/chaos.mjs       # the number above
+EVENTS=20000 BROKER_RESTART="docker restart rabbit" node scripts/chaos.mjs   # the number above
 ```
 
 ## What I'd add next
