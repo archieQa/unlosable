@@ -14,9 +14,15 @@ jobs:
       AMQP_URL: amqp://localhost
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci --legacy-peer-deps
+      - name: dependency audit (prod)
+        run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - name: unit tests
         run: npx jest src
